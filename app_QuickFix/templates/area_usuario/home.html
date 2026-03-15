@@ -1,0 +1,153 @@
+{% extends "area_usuario/base.html" %}
+{% load static %}
+{% load widget_tweaks %}
+{% block content %}
+
+
+<form method="get" action="{% url 'home_user' %}">
+  <div class="card mb-4 border-0 shadow-sm">
+    <div class="card-body">
+
+      <!-- Linha principal: busca + ordenar + ações -->
+      <div class="row g-2 align-items-end">
+        <div class="col-lg-6">
+          <label class="form-label small text-muted">
+            <i class="fa-solid fa-magnifying-glass"></i> Buscar
+          </label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+            {{ filter.form.q|add_class:"form-control"|attr:"placeholder:O que você precisa?" }}
+          </div>
+        </div>
+
+        <div class="col-lg-3">
+          <label class="form-label small text-muted">
+            <i class="fa-solid fa-arrow-down-short-wide"></i> Ordenar
+          </label>
+          {{ filter.form.ordenar|add_class:"form-select" }}
+        </div>
+
+        <div class="col-lg-3 d-grid d-md-flex gap-2">
+          <button class="btn btn-primary w-100" type="submit">
+            <i class="fa-solid fa-filter"></i> Filtrar
+          </button>
+          <a class="btn btn-outline-secondary w-100" href="{% url 'home_user' %}">
+            <i class="fa-solid fa-rotate-right"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Toggle Filtros Avançados -->
+      <div class="mt-3">
+        <a class="small text-decoration-none" data-bs-toggle="collapse" href="#filtrosAvancados">
+          <i class="fa-solid fa-sliders"></i> Filtros avançados
+        </a>
+      </div>
+
+      <div class="collapse mt-3" id="filtrosAvancados">
+        <div class="row g-3">
+
+          <div class="col-md-2">
+            <label class="form-label small text-muted"><i class="fa-solid fa-filter"></i> Status</label>
+            {{ filter.form.status|add_class:"form-select" }}
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small text-muted"><i class="fa-solid fa-layer-group"></i> Categoria</label>
+            {{ filter.form.categoria|add_class:"form-control"|attr:"placeholder:Ex.: Elétrica, Jardinagem..." }}
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label small text-muted"><i class="fa-solid fa-sack-dollar"></i> Preço mín.</label>
+            <div class="input-group">
+              <span class="input-group-text">R$</span>
+              {{ filter.form.preco_min|add_class:"form-control"|attr:"min:0"|attr:"step:0.01" }}
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label small text-muted"><i class="fa-solid fa-sack-dollar"></i> Preço máx.</label>
+            <div class="input-group">
+              <span class="input-group-text">R$</span>
+              {{ filter.form.preco_max|add_class:"form-control"|attr:"min:0"|attr:"step:0.01" }}
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label small text-muted"><i class="fa-solid fa-clock"></i> Tempo máx. (min)</label>
+            {{ filter.form.tempo_max|add_class:"form-control"|attr:"min:0" }}
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label small text-muted"><i class="fa-solid fa-star"></i> Nota mínima</label>
+            {{ filter.form.nota_min|add_class:"form-control"|attr:"min:1"|attr:"max:5"|attr:"step:1" }}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small text-muted d-block">Forma de atendimento</label>
+            <div class="d-flex flex-wrap gap-3">
+              <label class="form-check form-switch m-0">
+                {{ filter.form.presencial|add_class:"form-check-input" }}
+                <span class="form-check-label">Presencial</span>
+              </label>
+              <label class="form-check form-switch m-0">
+                {{ filter.form.remoto|add_class:"form-check-input" }}
+                <span class="form-check-label">Remoto</span>
+              </label>
+              <label class="form-check form-switch m-0">
+                {{ filter.form.cancelamento|add_class:"form-check-input" }}
+                <span class="form-check-label">Cancelamento</span>
+              </label>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</form>
+
+<h4 class="section-title">Serviços mais Pedidos</h4>
+
+<div class="row g-4">
+  {% for servico in servicos %}
+    <div class="col-md-4">
+      <div class="card card-service">
+        {% if servico.imagem_p %}
+          <img src="{{ servico.imagem_p.url }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+        {% else %}
+          <img src="{% static 'img/system/default_service_img.jpg' %}" class="card-img-top" style="height: 200px; object-fit: cover;">
+        {% endif %}
+        <div class="card-body">
+          <h5 class="card-title">{{ servico.titulo|default:'Sem título' }}</h5>
+
+          {% if incluir_favoritos %}
+          <form method="POST" action="{% url 'favoritar' %}">
+            {% csrf_token %}
+            {% if servico in incluir_favoritos %}
+              <button type="submit" name="favoritar" value="{{ servico.id }},False" class="btn btn-link">
+                <i class="fas fa-heart text-danger"></i>
+              </button>
+            {% else %}
+              <button type="submit" name="favoritar" value="{{ servico.id }},True" class="btn btn-link">
+                <i class="far fa-heart"></i>
+              </button>
+            {% endif %}
+          </form>
+          {% endif %}
+
+          {% if button_info %}
+            <a href="{% url button_info.url id=servico.id %}" class="btn btn-warning w-100">{{ button_info.text }}</a>
+          {% else %}
+            <a href="{% url 'servico_detalhe' id=servico.id %}" class="btn btn-warning w-100">Consultar Serviço</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-muted">Nenhum serviço disponível no momento.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}
